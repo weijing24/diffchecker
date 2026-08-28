@@ -10,7 +10,17 @@ A lightweight, zero-dependency web toolkit for comparing text, formatting JSON, 
 
 Compare two blocks of text and instantly see what changed.
 
-- **Inline diff** (default): merged single-column view, changed characters highlighted in red
+- **Secrets review** (default): semantic JSON comparison for local AWS Secrets change review
+- Automatically uses regular text diff for non-JSON input without disabling Secrets review for the next comparison
+- Automatically extracts JSON from AWS CLI `SecretString` responses
+- Compares nested JSON paths while ignoring formatting and object key order
+- Hides values by default; individual values can be revealed temporarily
+- Click `Changed · Reveal both` to reveal or hide both sides of a changed value together
+- Keeps up to 10 comparisons in memory for the current tab, with safe metadata-only labels and one-click restore
+- Shows PEM type, length, and SHA-256 fingerprint without exposing the key body
+- Search paths, hide unchanged entries, and navigate changes with `F7` / `Shift+F7`
+- Copy a safe review summary containing metadata only, never secret values
+- **Inline diff** (default): single-column view with paired red `−` and green `+` lines for replacements
 - **Side-by-side diff**: left (removed) vs right (added), with character-level highlighting
 - **Ignore whitespace** option
 - **Swap / Clear** buttons
@@ -65,6 +75,8 @@ docker compose up -d
 
 Open http://localhost:8080
 
+All application assets are served locally. The container sends a Content Security Policy that blocks network requests, external scripts, frames, forms, and plugins. Comparison history is memory-only and is cleared when the page is refreshed or closed.
+
 ### Rebuild after changes
 
 ```bash
@@ -89,8 +101,11 @@ Just open `index.html` in your browser. No build step required.
 ├── style.css             # All styles with CSS custom properties for theming
 ├── app.js                # Theme, tabs, diff checker logic
 ├── diff.js               # Myers diff algorithm + character/word-level diff
+├── secrets-review.js     # Semantic AWS Secrets review and safe summaries
 ├── json-formatter.js     # JSON format / minify / syntax highlight
 ├── json-viewer.js        # Interactive tree builder, search, path copy
+├── nginx.conf            # Local-only browser security policy
+├── tests/                # Dependency-free regression tests
 ├── favicon.svg           # Tab icon
 ├── Dockerfile            # Nginx Alpine image
 ├── docker-compose.yml    # One-command deployment with healthcheck
@@ -113,7 +128,7 @@ Paste original text on the left, modified text on the right, click **Find Differ
 {"name":"Alice","age":31,"city":"Shanghai"}
 ```
 
-**Result** (inline): the values `30` -> `31` and `Beijing` -> `Shanghai` are highlighted in red.
+**Result** (inline): newly added characters in `31` and `Shanghai` are highlighted in green.
 
 ### JSON Formatter
 
@@ -164,3 +179,14 @@ $.address      → {2 keys}
 - **Diff Algorithm**: Myers diff (line-level) + LCS (character-level) + word-level fallback for long lines
 - **Deployment**: Nginx on Alpine Linux
 - **Dependencies**: None
+
+## Tests
+
+```bash
+node tests/diff.test.js
+node tests/secrets-review.test.js
+node --check app.js
+node --check diff.js
+node --check secrets-review.js
+git diff --check
+```

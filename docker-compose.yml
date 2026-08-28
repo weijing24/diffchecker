@@ -1,3 +1,10 @@
+# Jim's Ubiquiti Air — this stack is local Docker only (same idea as
+# beszel-ui-air: this Mac, not a shared compose that both Airs start).
+# Fails at parse time unless this Mac's IOPlatformUUID lock file exists
+# (~/.local/share, not Dropbox — ~/.config is synced).
+include:
+  - path: /Users/jim/.local/share/docker-host-lock/49B0F34B-9BF3-5577-8DCF-02FACDD3943E.yml
+
 services:
   diffchecker:
     build: .

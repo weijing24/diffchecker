@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Diff Checker</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20260825-10">
 </head>
 <body>
   <header>
@@ -13,6 +15,7 @@
       <div>
         <h1>Dev Toolbox</h1>
         <p class="subtitle">Diff, format, and explore your data</p>
+        <p class="local-only">Local only · No network requests</p>
       </div>
       <button id="btn-theme" class="btn-theme" title="Toggle theme"></button>
     </div>
@@ -31,10 +34,23 @@
         <button id="btn-diff" class="btn-primary">Find Differences</button>
         <button id="btn-swap" class="btn-secondary">Swap</button>
         <button id="btn-clear" class="btn-secondary">Clear</button>
+        <button id="btn-history" class="btn-secondary" type="button" aria-expanded="false">History (0)</button>
         <div class="toolbar-right">
-          <label><input type="checkbox" id="chk-inline" checked> Inline diff</label>
-          <label><input type="checkbox" id="chk-ignore-whitespace"> Ignore whitespace</label>
+          <label><input type="checkbox" id="chk-secrets-review" checked> Secrets review</label>
+          <label id="label-inline"><input type="checkbox" id="chk-inline" checked> Inline diff</label>
+          <label id="label-ignore-whitespace"><input type="checkbox" id="chk-ignore-whitespace"> Ignore whitespace</label>
         </div>
+      </div>
+
+      <div id="diff-history" class="diff-history hidden">
+        <div class="diff-history-header">
+          <div>
+            <strong>Comparison history</strong>
+            <span>Current tab only · values are not shown</span>
+          </div>
+          <button id="btn-clear-history" class="btn-secondary" type="button">Clear history</button>
+        </div>
+        <div id="diff-history-list" class="diff-history-list"></div>
       </div>
 
       <div class="input-area">
@@ -43,21 +59,37 @@
             <span>Original</span>
             <span class="char-count" id="count-left">0 chars</span>
           </div>
-          <textarea id="text-left" placeholder="Paste original text here..." spellcheck="false"></textarea>
+          <textarea id="text-left" placeholder="Paste original secret JSON here..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
         </div>
         <div class="input-panel">
           <div class="panel-header">
             <span>Modified</span>
             <span class="char-count" id="count-right">0 chars</span>
           </div>
-          <textarea id="text-right" placeholder="Paste modified text here..." spellcheck="false"></textarea>
+          <textarea id="text-right" placeholder="Paste modified secret JSON here..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
         </div>
       </div>
 
       <div id="result-area" class="result-area hidden">
         <div class="result-header">
-          <h2>Differences</h2>
-          <div class="result-stats" id="result-stats"></div>
+          <div class="result-title">
+            <h2>Differences</h2>
+            <span id="result-source" class="result-source"></span>
+          </div>
+          <div class="result-header-right">
+            <div id="diff-navigation" class="diff-navigation hidden">
+              <button id="btn-prev-diff" class="btn-compact" type="button" title="Previous difference (Shift+F7)">↑</button>
+              <span id="diff-position">0 / 0</span>
+              <button id="btn-next-diff" class="btn-compact" type="button" title="Next difference (F7)">↓</button>
+            </div>
+            <div class="result-stats" id="result-stats"></div>
+          </div>
+        </div>
+        <div id="secret-review-tools" class="secret-review-tools hidden">
+          <input type="search" id="secret-path-search" class="secret-path-search" placeholder="Search key or JSON path..." autocomplete="off">
+          <label><input type="checkbox" id="chk-show-unchanged"> Show unchanged</label>
+          <button id="btn-copy-review" class="btn-secondary" type="button">Copy safe summary</button>
+          <span class="safe-summary-note">Values are excluded</span>
         </div>
         <div id="diff-output" class="diff-output"></div>
       </div>
@@ -135,9 +167,10 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="diff.js"></script>
-  <script src="json-formatter.js"></script>
-  <script src="json-viewer.js"></script>
-  <script src="app.js"></script>
+  <script src="diff.js?v=20260825-10"></script>
+  <script src="secrets-review.js?v=20260825-10"></script>
+  <script src="json-formatter.js?v=20260825-10"></script>
+  <script src="json-viewer.js?v=20260825-10"></script>
+  <script src="app.js?v=20260825-10"></script>
 </body>
 </html>
